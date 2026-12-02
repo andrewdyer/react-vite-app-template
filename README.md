@@ -26,8 +26,6 @@ repo/
 ├── .husky/                    # Git hooks for lint-staged and commitlint
 ├── .storybook/                # Storybook configuration and decorators
 │
-├── docker/                    # Container startup script that writes the runtime config
-│
 ├── e2e/
 │   └── tests/                 # Playwright end-to-end and accessibility tests
 │
@@ -38,7 +36,7 @@ repo/
 │   │   ├── organisms/         # Interface sections that receive data through props
 │   │   ├── pages/             # Screens that own data and business logic
 │   │   └── templates/         # Presentational screen layouts with stories
-│   ├── config/                # Validated application config from environment variables
+│   ├── config/                # Application config read from the runtime settings
 │   ├── hooks/                 # Hooks, including TanStack Query hooks used by pages
 │   ├── layouts/               # Route layouts that wrap routes in a template
 │   ├── mocks/                 # MSW handlers and fixtures for tests and local development
@@ -65,7 +63,7 @@ The app is built with Vite and TypeScript, providing a fast development experien
 
 - [SWC (Speedy Web Compiler)](https://swc.rs/) for faster builds and development.
 - [React Router](https://reactrouter.com/) data router for client-side routing, with routes, pages and templates kept in separate layers, shared layouts, lazy-loaded screens split into their own chunks, route error boundaries, and a not-found screen.
-- Runtime configuration from `VITE_` environment variables, validated with [Zod](https://zod.dev/) at startup, so one Docker image can run in every environment.
+- Runtime configuration with [vite-runtime-config](https://github.com/andrewdyer/vite-runtime-config), which writes `config.js` from the container's environment at startup and checks every value, so one Docker image can run in every environment.
 - [TanStack Query](https://tanstack.com/query) for fetching and caching server data, with responses validated against Zod schemas and an example that loads the signed-in user into a shared header, with loading, error and retry states.
 - [Mock Service Worker](https://mswjs.io/) for mocking the API in unit tests and, optionally, during local development.
 - [Vite PWA](https://vite-pwa-org.netlify.app/) for a web app manifest and a service worker that caches the production build.
@@ -91,6 +89,22 @@ Together, these tools create a fast, reliable, and maintainable developer experi
 ## Getting Started
 
 If you like what you've seen so far and think this setup fits your needs, you can quickly get started by clicking the **Use this template** button at the top of the repository on GitHub.
+
+## Keeping Up to Date
+
+Each release includes a `.template.json` file that records the template and release a project was created from. A project created with **Use this template** inherits it, which lets template improvements be synced into the project later. The file supports these fields:
+
+| Field        | Required | Meaning                                                                                                                                             |
+| ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`       | Yes      | The template repository's name                                                                                                                      |
+| `repository` | Yes      | The template repository's URL                                                                                                                       |
+| `version`    | Yes      | The template release the project matches, without a `v` prefix                                                                                      |
+| `commit`     | No       | The exact template commit the project matches, used when it was created from a commit that is not a tagged release; takes precedence over `version` |
+| `ignore`     | No       | Glob patterns for paths a sync must never touch, such as example code the project has removed                                                       |
+
+The template sets `name`, `repository`, and `version` in each release. `commit` and `ignore` are only ever written in projects.
+
+To sync, apply the template's changes between the recorded release and a newer one on a new branch. Skip `README.md`, `CLAUDE.md`, `CHANGELOG.md`, the lockfile, release-please manifests, and any `ignore` paths. Regenerate the lockfile with `pnpm install`, run the project's checks, and update `version`. Dyerlabs engineers can automate this with the `dyerlabs-templates` Claude Code plugin.
 
 ## License
 

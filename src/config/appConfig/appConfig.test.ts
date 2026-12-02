@@ -1,66 +1,62 @@
-import { parseAppConfig } from './appConfig';
+import { setRuntimeSettings } from 'vite-runtime-config';
+
+import { readAppConfig } from './appConfig';
 
 /**
- * A complete set of valid build-time variables, for tests to extend or override.
+ * A complete set of valid runtime settings, for tests to extend or override.
  */
-const validEnv = {
-  VITE_APP_NAME: 'Build App',
-  VITE_API_URL: 'https://api.example.com/v1',
+const validSettings = {
+  appName: 'Runtime App',
+  apiUrl: 'https://api.example.com/v1',
 };
 
-describe('parseAppConfig', () => {
-  it('should map build-time variables to the application config', () => {
-    expect(parseAppConfig(validEnv)).toEqual({
-      appName: 'Build App',
+describe('readAppConfig', () => {
+  afterEach(() => {
+    setRuntimeSettings({
+      appName: 'React + Vite',
+      apiUrl: 'http://localhost:3000/api',
+    });
+  });
+
+  it('should map the runtime settings to the application config', () => {
+    setRuntimeSettings(validSettings);
+
+    expect(readAppConfig()).toEqual({
+      appName: 'Runtime App',
       apiUrl: 'https://api.example.com/v1',
     });
   });
 
-  it('should let runtime variables override build-time variables', () => {
-    expect(
-      parseAppConfig(validEnv, {
-        VITE_APP_NAME: 'Runtime App',
-        VITE_API_URL: 'https://runtime.example.com',
-      })
-    ).toEqual({
-      appName: 'Runtime App',
-      apiUrl: 'https://runtime.example.com',
+  it('should remove trailing slashes from the API URL', () => {
+    setRuntimeSettings({
+      ...validSettings,
+      apiUrl: 'https://api.example.com/v1//',
     });
+
+    expect(readAppConfig().apiUrl).toBe('https://api.example.com/v1');
   });
 
   it('should trim surrounding whitespace from values', () => {
-    expect(
-      parseAppConfig({
-        VITE_APP_NAME: '  Spaced App  ',
-        VITE_API_URL: '  https://api.example.com  ',
-      })
-    ).toEqual({ appName: 'Spaced App', apiUrl: 'https://api.example.com' });
+    setRuntimeSettings({
+      appName: '  Spaced App  ',
+      apiUrl: 'https://api.example.com/v1/ ',
+    });
+
+    expect(readAppConfig()).toEqual({
+      appName: 'Spaced App',
+      apiUrl: 'https://api.example.com/v1',
+    });
   });
 
-  it('should remove trailing slashes from the API URL', () => {
-    expect(
-      parseAppConfig({
-        ...validEnv,
-        VITE_API_URL: 'https://api.example.com/v1//',
-      }).apiUrl
-    ).toBe('https://api.example.com/v1');
+  it('should throw an error naming a setting of only whitespace', () => {
+    setRuntimeSettings({ ...validSettings, appName: '   ' });
+
+    expect(() => readAppConfig()).toThrow(/appName/);
   });
 
-  it('should throw an error naming a missing variable', () => {
-    expect(() =>
-      parseAppConfig({ VITE_API_URL: validEnv.VITE_API_URL })
-    ).toThrow(/VITE_APP_NAME/);
-  });
+  it('should throw an error naming a missing setting', () => {
+    setRuntimeSettings({ apiUrl: validSettings.apiUrl });
 
-  it('should throw an error naming a variable set to only whitespace', () => {
-    expect(() => parseAppConfig({ ...validEnv, VITE_APP_NAME: '   ' })).toThrow(
-      /VITE_APP_NAME/
-    );
-  });
-
-  it('should throw an error naming an API URL that is not a URL', () => {
-    expect(() =>
-      parseAppConfig({ ...validEnv, VITE_API_URL: 'not a url' })
-    ).toThrow(/VITE_API_URL/);
+    expect(() => readAppConfig()).toThrow(/appName/);
   });
 });

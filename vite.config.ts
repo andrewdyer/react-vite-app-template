@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react-swc';
 import { msw } from 'msw/vite';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { runtimeConfig } from 'vite-runtime-config/vite';
 
 export default defineConfig({
   plugins: [
@@ -12,13 +13,25 @@ export default defineConfig({
     // Serves the mock service worker script during development only. In worker-only mode the
     // plugin would otherwise copy the script into every production build.
     { ...msw({ mode: 'worker-only' }), apply: 'serve' },
+    // Serves /config.js from the environment during development and preview, and on build writes
+    // docker-entrypoint.d/40-runtime-config.sh, which writes it from the container's environment at
+    // startup, so one image runs in every environment.
+    runtimeConfig({
+      settings: {
+        appName: { env: 'APP_NAME', development: 'React + Vite' },
+        apiUrl: {
+          env: 'API_URL',
+          type: 'url',
+          development: 'http://localhost:3000/api',
+        },
+      },
+    }),
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        // config.js holds per-environment values written at container startup, so it must never
-        // be served from the precache. It is fetched from the network first, and the cached copy
+        // config.js holds per-environment values written at container startup, so it is not part
+        // of the build or the precache. It is fetched from the network first, and the cached copy
         // is used only offline.
-        globIgnores: ['config.js'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname === '/config.js',
@@ -62,10 +75,6 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
-    env: {
-      VITE_APP_NAME: 'React + Vite',
-      VITE_API_URL: 'http://localhost:3000/api',
-    },
     include: ['src/**/*.{test,spec}.{js,ts,jsx,tsx}'],
     coverage: {
       include: ['src/**/*.{ts,tsx}'],

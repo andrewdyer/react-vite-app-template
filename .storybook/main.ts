@@ -8,7 +8,9 @@ const config: StorybookConfig = {
     options: {},
   },
   // Drop vite-plugin-pwa: the service worker is only for the app build, and
-  // it fails trying to precache Storybook's manager bundle.
+  // it fails trying to precache Storybook's manager bundle. Drop
+  // vite-runtime-config too: stories don't read runtime settings, and its
+  // container startup script is only for the app build.
   viteFinal: (config) => ({
     ...config,
     plugins: config.plugins
@@ -18,7 +20,8 @@ const config: StorybookConfig = {
           !(
             plugin &&
             'name' in plugin &&
-            plugin.name.startsWith('vite-plugin-pwa')
+            (plugin.name.startsWith('vite-plugin-pwa') ||
+              plugin.name === 'vite-runtime-config')
           )
       ),
   }),

@@ -16,7 +16,9 @@ test.describe('Offline', () => {
     await context.setOffline(true);
     await page.reload();
 
-    expect(await page.evaluate(() => '__APP_CONFIG__' in window)).toBe(true);
+    expect(await page.evaluate(() => '__RUNTIME_CONFIG__' in window)).toBe(
+      true
+    );
     await expect(
       page.getByRole('heading', { name: 'React + Vite' })
     ).toBeVisible();

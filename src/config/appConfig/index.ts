@@ -1,2 +1,2 @@
-export type { AppConfig } from './appConfig.schema';
+export type { AppConfig } from './appConfig';
 export { default as appConfig } from './appConfig';
