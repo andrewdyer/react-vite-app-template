@@ -33,7 +33,7 @@ describe('apiRequest', () => {
 
     await apiRequest('/greeting', greetingSchema);
 
-    expect(requestedUrl).toBe(`${import.meta.env.VITE_API_URL}/greeting`);
+    expect(requestedUrl).toBe('http://localhost:3000/api/greeting');
   });
 
   it('should throw an ApiError with the status when the response is not successful', async () => {

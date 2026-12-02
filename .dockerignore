@@ -16,6 +16,7 @@
 # Build outputs
 **/coverage
 **/dist
+**/docker-entrypoint.d
 **/storybook-static
 
 # Test artifacts

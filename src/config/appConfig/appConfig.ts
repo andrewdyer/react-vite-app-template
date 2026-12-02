@@ -1,42 +1,64 @@
-import { z } from 'zod';
-
-import { type AppConfig, appConfigSchema } from './appConfig.schema';
+import { runtimeSetting } from 'vite-runtime-config';
 
 /**
- * Parses the application config from the build-time and runtime environment variables.
- *
- * @remarks
- * Runtime values come from the `config.js` file the container writes at startup, and override
- * build-time values of the same name. This lets one image run in every environment.
- *
- * @param buildEnv - The variables Vite built into the bundle from `.env` files and the shell.
- * @param runtimeEnv - The variables the container wrote to `config.js`. Defaults to an empty object.
- * @returns The validated application config.
- * @throws {@link Error}
- * Thrown when a required variable is missing or invalid, with a message listing each problem.
+ * Describes the application config, read from the runtime settings and normalised.
  */
-export const parseAppConfig = (
-  buildEnv: Record<string, unknown>,
-  runtimeEnv: Record<string, unknown> = {}
-): AppConfig => {
-  const result = appConfigSchema.safeParse({ ...buildEnv, ...runtimeEnv });
+export type AppConfig = {
+  /**
+   * The application's display name, shown as the home screen's heading.
+   */
+  appName: string;
 
-  if (!result.success) {
-    throw new Error(
-      `Invalid application config. Check the VITE_ environment variables:\n${z.prettifyError(result.error)}`
-    );
-  }
-
-  return result.data;
+  /**
+   * The base URL of the API the application requests data from, without a trailing slash.
+   */
+  apiUrl: string;
 };
 
 /**
- * The application config, validated once when the application starts.
+ * Reads a required runtime setting, with surrounding whitespace removed.
+ *
+ * @param name - The setting's name, such as `appName`.
+ * @returns The trimmed value.
+ * @throws {@link Error}
+ * Thrown when the setting is missing, or set to only whitespace, naming the setting.
+ */
+const readTrimmedSetting = (name: string): string => {
+  const value = runtimeSetting(name).trim();
+
+  if (value === '') {
+    throw new Error(
+      `${name} isn't configured: /config.js sets it to only whitespace.`
+    );
+  }
+
+  return value;
+};
+
+/**
+ * Reads the application config from the runtime settings that `config.js` sets.
  *
  * @remarks
- * Importing this module throws if the config is invalid, so a misconfigured deployment fails at
+ * Settings are declared in `vite.config.ts`, and checked by the dev server and by the container
+ * when it starts. Values are trimmed, so a setting of only whitespace counts as missing. Trailing
+ * slashes are removed from the API URL, so request paths can always start with `/`.
+ *
+ * @returns The application config.
+ * @throws {@link Error}
+ * Thrown when a required setting is missing or set to only whitespace, naming the setting.
+ */
+export const readAppConfig = (): AppConfig => ({
+  appName: readTrimmedSetting('appName'),
+  apiUrl: readTrimmedSetting('apiUrl').replace(/\/+$/, ''),
+});
+
+/**
+ * The application config, read once when the application starts.
+ *
+ * @remarks
+ * Importing this module throws if a setting is missing, so a misconfigured deployment fails at
  * startup with a clear message rather than later with an undefined value.
  */
-const appConfig = parseAppConfig(import.meta.env, window.__APP_CONFIG__);
+const appConfig = readAppConfig();
 
 export default appConfig;

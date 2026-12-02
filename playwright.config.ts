@@ -35,8 +35,8 @@ export default defineConfig({
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     env: {
-      VITE_APP_NAME: 'React + Vite',
-      VITE_API_URL: 'http://localhost:4173/api',
+      APP_NAME: 'React + Vite',
+      API_URL: 'http://localhost:4173/api',
     },
   },
 });
