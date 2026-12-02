@@ -16,40 +16,20 @@ export type AppConfig = {
 };
 
 /**
- * Reads a required runtime setting, with surrounding whitespace removed.
- *
- * @param name - The setting's name, such as `appName`.
- * @returns The trimmed value.
- * @throws {@link Error}
- * Thrown when the setting is missing, or set to only whitespace, naming the setting.
- */
-const readTrimmedSetting = (name: string): string => {
-  const value = runtimeSetting(name).trim();
-
-  if (value === '') {
-    throw new Error(
-      `${name} isn't configured: /config.js sets it to only whitespace.`
-    );
-  }
-
-  return value;
-};
-
-/**
  * Reads the application config from the runtime settings that `config.js` sets.
  *
  * @remarks
  * Settings are declared in `vite.config.ts`, and checked by the dev server and by the container
- * when it starts. Values are trimmed, so a setting of only whitespace counts as missing. Trailing
- * slashes are removed from the API URL, so request paths can always start with `/`.
+ * when it starts, which trim values and treat a value of only whitespace as missing. Trailing slashes
+ * are removed from the API URL, so request paths can always start with `/`.
  *
  * @returns The application config.
  * @throws {@link Error}
- * Thrown when a required setting is missing or set to only whitespace, naming the setting.
+ * Thrown when a required setting is missing, naming the setting.
  */
 export const readAppConfig = (): AppConfig => ({
-  appName: readTrimmedSetting('appName'),
-  apiUrl: readTrimmedSetting('apiUrl').replace(/\/+$/, ''),
+  appName: runtimeSetting('appName'),
+  apiUrl: runtimeSetting('apiUrl').replace(/\/+$/, ''),
 });
 
 /**
