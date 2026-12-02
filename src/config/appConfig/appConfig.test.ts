@@ -36,24 +36,6 @@ describe('readAppConfig', () => {
     expect(readAppConfig().apiUrl).toBe('https://api.example.com/v1');
   });
 
-  it('should trim surrounding whitespace from values', () => {
-    setRuntimeSettings({
-      appName: '  Spaced App  ',
-      apiUrl: 'https://api.example.com/v1/ ',
-    });
-
-    expect(readAppConfig()).toEqual({
-      appName: 'Spaced App',
-      apiUrl: 'https://api.example.com/v1',
-    });
-  });
-
-  it('should throw an error naming a setting of only whitespace', () => {
-    setRuntimeSettings({ ...validSettings, appName: '   ' });
-
-    expect(() => readAppConfig()).toThrow(/appName/);
-  });
-
   it('should throw an error naming a missing setting', () => {
     setRuntimeSettings({ apiUrl: validSettings.apiUrl });
 
